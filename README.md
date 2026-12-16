@@ -1,6 +1,6 @@
 # Buone Feste! Gli auguri di Vincenzo Carlone
 
-Pagina di auguri di Natale e Capodanno 2026: dodici caselle da aprire in ordine, un indovinello, il presepe e i fuochi del 2027 disegnati dai droni, e due giochi gratuiti da girare a ragazzi e insegnanti.
+Pagina di auguri di Natale e Capodanno 2026: una busta da aprire, il presepe e i fuochi del 2027 disegnati dai droni, e due giochi gratuiti da girare a ragazzi e insegnanti.
 
 Pagina: https://vcarlone.github.io/auguri-2026/
 
