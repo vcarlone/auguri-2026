@@ -87,10 +87,14 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; margin
 
 /* Pannello */
 .panel { background: var(--card); border: 1.5px solid var(--gold); border-radius: 20px; padding: 1.4rem 1.3rem 1.3rem; box-shadow: 8px 10px 0 rgba(0, 0, 0, .4); }
-.steps { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
-.steps li { font: 600 .78rem/1 var(--sans); color: var(--soft); border: 1.5px solid var(--line); border-radius: 10px; padding: .55rem .75rem; }
-.steps li.now { color: var(--deep); background: var(--gold-2); border-color: var(--gold-2); }
-.steps li.done { color: var(--gold-2); border-color: var(--gold); }
+.steps { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.1rem; }
+.steps button { font: 600 .82rem/1 var(--sans); color: var(--soft); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: .7rem .9rem; min-height: 44px; cursor: pointer; }
+.steps button:hover { border-color: var(--gold); color: var(--ink); }
+.steps button.now { color: var(--deep); background: var(--gold-2); border-color: var(--gold-2); }
+.steps button.done { color: var(--gold-2); border-color: var(--gold); }
+.steps button:disabled { opacity: .45; cursor: default; border-style: dashed; }
+.steps button:disabled:hover { border-color: var(--line); color: var(--soft); }
+.steps button:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
 h2 { font-weight: 600; font-size: clamp(1.9rem, 7vw, 2.4rem); line-height: 1.05; margin: 0 0 .5rem; color: var(--gold-2); }
 .step p { margin: 0 0 1rem; }
 .muted { color: var(--soft); font-size: 1.05rem; }
@@ -203,11 +207,11 @@ footer b { color: var(--ink); font-weight: 600; }
     </div>
 
     <section class="panel" id="panel" aria-live="polite">
-      <ol class="steps">
-        <li data-s="natale" class="now">Natale</li>
-        <li data-s="capodanno">Capodanno</li>
-        <li data-s="regali">Regali</li>
-      </ol>
+      <nav class="steps" aria-label="Capitoli">
+        <button type="button" data-go="natale" class="now" aria-current="step">Natale</button>
+        <button type="button" data-go="capodanno" disabled title="Si apre dopo il video di Natale">Capodanno</button>
+        <button type="button" data-go="regali" disabled title="Si apre dopo il video di Capodanno">Regali</button>
+      </nav>
 
       <div class="step" data-step="natale">
         <h2>Natale</h2>
@@ -306,10 +310,19 @@ footer b { color: var(--ink); font-weight: 600; }
 
   // Capitoli del pannello
   const ORDER = ["natale", "capodanno", "regali"];
+  // Un capitolo diventa cliccabile solo dopo che lo si è raggiunto: i regali arrivano dopo aver visto tutto
+  let reached = 0;
+  const reach = (k) => {
+    reached = Math.max(reached, k);
+    document.querySelectorAll("[data-go]").forEach((b, i) => { b.disabled = i > reached; if (i <= reached) b.removeAttribute("title"); });
+  };
   const show = (name) => {
     document.querySelectorAll(".step").forEach((s) => { s.hidden = s.dataset.step !== name; if (!s.hidden) s.classList.add("reveal"); });
     const k = ORDER.indexOf(name);
-    document.querySelectorAll(".steps li").forEach((li, i) => { li.className = i < k ? "done" : i === k ? "now" : ""; });
+    document.querySelectorAll(".steps button").forEach((b, i) => {
+      b.className = i < k ? "done" : i === k ? "now" : "";
+      if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
   };
   const toPhone = () => { if (narrow.matches) $(".phone").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
@@ -325,25 +338,39 @@ footer b { color: var(--ink); font-weight: 600; }
   addEventListener("load", () => setTimeout(() => { vN.preload = "auto"; vN.load(); }, 600));
 
   vN.addEventListener("playing", () => { vC.preload = "auto"; vC.load(); }, { once: true });
-  vN.addEventListener("ended", () => { const b = $("#toCapodanno"); b.disabled = false; b.classList.add("reveal"); });
+  vN.addEventListener("ended", () => { const b = $("#toCapodanno"); b.disabled = false; b.classList.add("reveal"); reach(1); });
   // Tocco sul video: pausa o ripresa
   [vN, vC].forEach((v) => v.addEventListener("click", () => { if (v.paused) play(v); else v.pause(); }));
 
-  $("#toCapodanno").addEventListener("click", () => {
-    show("capodanno");
-    vN.classList.remove("on"); vC.classList.add("on");
+  const goCapodanno = () => {
+    reach(1); show("capodanno");
+    vN.pause(); vN.classList.remove("on"); vC.classList.add("on");
+    aug.classList.remove("show"); vC.currentTime = 0;
     toPhone();
     play(vC);
-  });
+  };
+  $("#toCapodanno").addEventListener("click", goCapodanno);
+
+  // I tre capitoli si possono anche scegliere direttamente
+  const goNatale = () => {
+    show("natale");
+    vC.pause(); vC.classList.remove("on"); vN.classList.add("on"); aug.classList.remove("show");
+    vN.currentTime = 0; toPhone(); play(vN);
+  };
+  const goRegali = () => {
+    reach(2); show("regali");
+    $("#toCapodanno").disabled = false; $("#toRegali").disabled = false;
+    if (narrow.matches) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+    ({ natale: goNatale, capodanno: goCapodanno, regali: goRegali })[b.dataset.go]();
+  }));
 
   // Augurio negli ultimi 2 secondi, sopra il cielo vuoto
   vC.addEventListener("timeupdate", () => { if (vC.duration && vC.currentTime >= vC.duration - 2.2) aug.classList.add("show"); });
-  vC.addEventListener("ended", () => { aug.classList.add("show"); const b = $("#toRegali"); b.disabled = false; b.classList.add("reveal"); });
+  vC.addEventListener("ended", () => { aug.classList.add("show"); const b = $("#toRegali"); b.disabled = false; b.classList.add("reveal"); reach(2); });
 
-  $("#toRegali").addEventListener("click", () => {
-    show("regali");
-    if (narrow.matches) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  $("#toRegali").addEventListener("click", goRegali);
 
   // Condivisione: finestra nativa del telefono; dove manca (browser interni di LinkedIn e simili)
   // compaiono WhatsApp, email e copia del link
