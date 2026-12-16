@@ -268,7 +268,7 @@ footer b { color: var(--ink); font-weight: 600; }
 <script>
 (() => {
   // Da aggiornare quando il gioco sull'AI sarà pronto (url: null = «In arrivo»)
-  const GIOCO_AI = { titolo: null, url: null };
+  const GIOCO_AI = { titolo: "Ci credi o ci pensi?", url: "https://vcarlone.github.io/ci-credi-o-ci-pensi/" };
 
   const $ = (s) => document.querySelector(s);
   const vN = $("#vNatale"), vC = $("#vCapodanno"), busta = $("#busta"), audioBtn = $("#audioBtn"), aug = $("#augurio");
@@ -382,7 +382,7 @@ footer b { color: var(--ink); font-weight: 600; }
     }),
     ai: () => ({
       title: GIOCO_AI.titolo || "Un gioco sull'intelligenza artificiale",
-      text: "Un gioco gratuito per usare l'intelligenza artificiale senza smettere di ragionare con la propria testa.",
+      text: "Un gioco gratuito per ragazzi delle medie e delle superiori: usare l'intelligenza artificiale senza smettere di ragionare con la propria testa.",
       url: new URL(GIOCO_AI.url || "", location.href).href
     })
   };
