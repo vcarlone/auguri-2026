@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HRf3o1PjqqIkKc1avgoVvAFCaQQO0twgOR2w1mVBw5U='; style-src 'sha256-5nSdJSqQqSjmaynm9z6w6eke+QmNTtpcqTPX1KdpTYM='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kGe7C6jFRZ5UhoZ5AXfLWHlO5oyZddqEkoi1eujXt2E='; style-src 'sha256-98BpIBWawL9K0XlazSHMkDLOgXzr2Dy0ALe6oWo6Bfw='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buone Feste da Vincenzo Carlone</title>
 <meta name="claude:search" content="Biglietto di auguri di Natale e Capodanno in forma di pagina web. Si apre toccando il sigillo dorato di una busta a tutto schermo; poi, dentro un telefono disegnato, un presepe di droni sopra un borgo sul mare e un video di Capodanno con il 2027 e un augurio. Alla fine due giochi gratuiti da condividere con ragazzi e insegnanti. Toni notte blu e oro, carattere serif.">
@@ -86,6 +86,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; margin
 }
 .augurio.show { opacity: 1; transform: none; }
 .riprendi { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; font: 600 1rem/1 var(--sans); color: var(--deep); background: var(--gold-2); border: 0; border-radius: 999px; padding: .9rem 1.4rem; min-height: 48px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); cursor: pointer; }
+.avanti { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; z-index: 3; white-space: nowrap; font: 600 1rem/1 var(--sans); color: var(--deep); background: linear-gradient(180deg, var(--gold-2), var(--gold)); border: 0; border-radius: 999px; padding: 1rem 1.5rem; min-height: 52px; box-shadow: 0 6px 26px rgba(0, 0, 0, .55), 0 0 0 0 rgba(240, 216, 152, .5); cursor: pointer; animation: invito 2.2s ease-in-out infinite; }
+@keyframes invito { 50% { box-shadow: 0 6px 26px rgba(0, 0, 0, .55), 0 0 0 10px rgba(240, 216, 152, 0); } }
+@media (prefers-reduced-motion: reduce) { .avanti { animation: none; } }
+@media (min-width: 820px), (orientation: landscape) and (max-height: 560px) { .avanti { display: none; } }
 .aug-t { display: block; font-style: normal; font-weight: 600; font-size: 1.3em; margin-bottom: .3em; }
 
 /* Pannello */
@@ -234,6 +238,7 @@ footer b { color: var(--ink); font-weight: 600; }
         <video id="vCapodanno" playsinline webkit-playsinline preload="none" poster="assets/capodanno-poster.jpg" aria-label="Video di Capodanno: i droni disegnano una stella cometa e poi il 2027">
           <source src="assets/capodanno.mp4" type="video/mp4">
         </video>
+        <button type="button" class="avanti" id="avanti" hidden></button>
         <button type="button" class="riprendi" id="riprendi" hidden>&#9654; Riprendi</button>
         <p class="augurio" id="augurio"><span class="aug-t">Buon 2027!</span>Usiamo tutti gli strumenti che vogliamo, ma manteniamo attivo il pensiero.</p>
       </div>
@@ -384,6 +389,13 @@ footer b { color: var(--ink); font-weight: 600; }
     v.addEventListener("ended", () => { rip.hidden = true; });
   });
   rip.addEventListener("click", () => { rip.hidden = true; play(attivo()); });
+  // A fine video, un pulsante sul video stesso porta avanti: sul telefono il pannello sotto non si vede
+  const avanti = $("#avanti");
+  const proponi = (testo, azione) => { avanti.textContent = testo; avanti.dataset.azione = azione; avanti.hidden = false; };
+  vN.addEventListener("ended", () => proponi("Verso il 2027 ›", "capodanno"));
+  vC.addEventListener("ended", () => proponi("Due regali per i tuoi ragazzi ›", "regali"));
+  [vN, vC].forEach((v) => v.addEventListener("playing", () => { avanti.hidden = true; }));
+  avanti.addEventListener("click", () => { avanti.hidden = true; (avanti.dataset.azione === "regali" ? goRegali : goCapodanno)(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) [vN, vC].forEach((v) => v.pause()); });
 
   const goCapodanno = () => {
@@ -453,7 +465,7 @@ footer b { color: var(--ink); font-weight: 600; }
 
   // Rivedi: si ricomincia dalla busta
   $("#restart").addEventListener("click", () => {
-    [vN, vC].forEach((v) => { v.pause(); v.currentTime = 0; });
+    [vN, vC].forEach((v) => { v.pause(); v.currentTime = 0; }); $("#avanti").hidden = true;
     vC.classList.remove("on"); vN.classList.add("on"); aug.classList.remove("show");
     ["#toCapodanno", "#toRegali"].forEach((s) => { $(s).disabled = true; });
     show("natale");
