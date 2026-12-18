@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zb/lawk72dx/YoZVWkoUj84M2I8OjNCsaZ9WJ/sV6LQ='; style-src 'sha256-2W5pTvHBAatQeBVwPNo1SH9+6T+2CPN0iZClaLH19aI='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HRf3o1PjqqIkKc1avgoVvAFCaQQO0twgOR2w1mVBw5U='; style-src 'sha256-5nSdJSqQqSjmaynm9z6w6eke+QmNTtpcqTPX1KdpTYM='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buone Feste da Vincenzo Carlone</title>
 <meta name="claude:search" content="Biglietto di auguri di Natale e Capodanno in forma di pagina web. Si apre toccando il sigillo dorato di una busta a tutto schermo; poi, dentro un telefono disegnato, un presepe di droni sopra un borgo sul mare e un video di Capodanno con il 2027 e un augurio. Alla fine due giochi gratuiti da condividere con ragazzi e insegnanti. Toni notte blu e oro, carattere serif.">
@@ -85,6 +85,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; margin
   opacity: 0; transform: translateY(6px); transition: opacity 1.6s ease, transform 1.6s ease; pointer-events: none;
 }
 .augurio.show { opacity: 1; transform: none; }
+.riprendi { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; font: 600 1rem/1 var(--sans); color: var(--deep); background: var(--gold-2); border: 0; border-radius: 999px; padding: .9rem 1.4rem; min-height: 48px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); cursor: pointer; }
 .aug-t { display: block; font-style: normal; font-weight: 600; font-size: 1.3em; margin-bottom: .3em; }
 
 /* Pannello */
@@ -233,7 +234,8 @@ footer b { color: var(--ink); font-weight: 600; }
         <video id="vCapodanno" playsinline webkit-playsinline preload="none" poster="assets/capodanno-poster.jpg" aria-label="Video di Capodanno: i droni disegnano una stella cometa e poi il 2027">
           <source src="assets/capodanno.mp4" type="video/mp4">
         </video>
-        <p class="augurio" id="augurio"><span class="aug-t">Buon 2027!</span>Usiamo tutti gli strumenti che vogliamo, ma il pensiero teniamolo attivo.</p>
+        <button type="button" class="riprendi" id="riprendi" hidden>&#9654; Riprendi</button>
+        <p class="augurio" id="augurio"><span class="aug-t">Buon 2027!</span>Usiamo tutti gli strumenti che vogliamo, ma manteniamo attivo il pensiero.</p>
       </div>
     </div>
 
@@ -373,6 +375,16 @@ footer b { color: var(--ink); font-weight: 600; }
   vN.addEventListener("ended", () => { const b = $("#toCapodanno"); b.disabled = false; b.classList.add("reveal"); reach(1); });
   // Tocco sul video: pausa o ripresa
   [vN, vC].forEach((v) => v.addEventListener("click", () => { if (v.paused) play(v); else v.pause(); }));
+  // Se il video si ferma (telefono bloccato, cambio di app, tocco) compare «Riprendi», così non sembra bloccato
+  const rip = $("#riprendi");
+  const attivo = () => (vC.classList.contains("on") ? vC : vN);
+  [vN, vC].forEach((v) => {
+    v.addEventListener("pause", () => { if (v === attivo() && !v.ended && v.currentTime > 0) rip.hidden = false; });
+    v.addEventListener("playing", () => { rip.hidden = true; });
+    v.addEventListener("ended", () => { rip.hidden = true; });
+  });
+  rip.addEventListener("click", () => { rip.hidden = true; play(attivo()); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) [vN, vC].forEach((v) => v.pause()); });
 
   const goCapodanno = () => {
     reach(1); show("capodanno");
