@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zb/lawk72dx/YoZVWkoUj84M2I8OjNCsaZ9WJ/sV6LQ='; style-src 'sha256-s6eSwVZNhpwTw4GGR2DZM0simzipyGtnHgJH6CaZ4fY='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zb/lawk72dx/YoZVWkoUj84M2I8OjNCsaZ9WJ/sV6LQ='; style-src 'sha256-2W5pTvHBAatQeBVwPNo1SH9+6T+2CPN0iZClaLH19aI='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buone Feste da Vincenzo Carlone</title>
 <meta name="claude:search" content="Biglietto di auguri di Natale e Capodanno in forma di pagina web. Si apre toccando il sigillo dorato di una busta a tutto schermo; poi, dentro un telefono disegnato, un presepe di droni sopra un borgo sul mare e un video di Capodanno con il 2027 e un augurio. Alla fine due giochi gratuiti da condividere con ragazzi e insegnanti. Toni notte blu e oro, carattere serif.">
@@ -85,6 +85,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; margin
   opacity: 0; transform: translateY(6px); transition: opacity 1.6s ease, transform 1.6s ease; pointer-events: none;
 }
 .augurio.show { opacity: 1; transform: none; }
+.aug-t { display: block; font-style: normal; font-weight: 600; font-size: 1.3em; margin-bottom: .3em; }
 
 /* Pannello */
 .panel { background: var(--card); border: 1.5px solid var(--gold); border-radius: 20px; padding: 1.4rem 1.3rem 1.3rem; box-shadow: 8px 10px 0 rgba(0, 0, 0, .4); }
@@ -232,7 +233,7 @@ footer b { color: var(--ink); font-weight: 600; }
         <video id="vCapodanno" playsinline webkit-playsinline preload="none" poster="assets/capodanno-poster.jpg" aria-label="Video di Capodanno: i droni disegnano una stella cometa e poi il 2027">
           <source src="assets/capodanno.mp4" type="video/mp4">
         </video>
-        <p class="augurio" id="augurio">Che il 2027 ci trovi più curiosi, più attenti e un po' più capaci di pensare con la nostra testa.</p>
+        <p class="augurio" id="augurio"><span class="aug-t">Buon 2027.</span>Usiamo tutti gli strumenti che vogliamo, ma il pensiero teniamolo attivo.</p>
       </div>
     </div>
 
