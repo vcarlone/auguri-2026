@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kGe7C6jFRZ5UhoZ5AXfLWHlO5oyZddqEkoi1eujXt2E='; style-src 'sha256-98BpIBWawL9K0XlazSHMkDLOgXzr2Dy0ALe6oWo6Bfw='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ExXrNJS7CIoutv6DTFSu0qoAr4pZpymREc3eS72F17E='; style-src 'sha256-98BpIBWawL9K0XlazSHMkDLOgXzr2Dy0ALe6oWo6Bfw='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buone Feste da Vincenzo Carlone</title>
 <meta name="claude:search" content="Biglietto di auguri di Natale e Capodanno in forma di pagina web. Si apre toccando il sigillo dorato di una busta a tutto schermo; poi, dentro un telefono disegnato, un presepe di droni sopra un borgo sul mare e un video di Capodanno con il 2027 e un augurio. Alla fine due giochi gratuiti da condividere con ragazzi e insegnanti. Toni notte blu e oro, carattere serif.">
@@ -416,7 +416,15 @@ footer b { color: var(--ink); font-weight: 600; }
   const goRegali = () => {
     reach(2); show("regali");
     $("#toCapodanno").disabled = false; $("#toRegali").disabled = false;
-    if (narrow.matches) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (narrow.matches) {
+      // Scorrimento immediato (quello «morbido» in alcuni browser interni non parte) più un ripiego diretto
+      const pan = $("#panel");
+      pan.scrollIntoView({ block: "start" });
+      const y = pan.getBoundingClientRect().top + scrollY;
+      if (Math.abs(pan.getBoundingClientRect().top) > 4) { scrollTo(0, y); document.scrollingElement.scrollTop = y; }
+      const h = pan.querySelector('[data-step="regali"] h2') || pan.querySelector("h2:last-of-type");
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }
   };
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
     ({ natale: goNatale, capodanno: goCapodanno, regali: goRegali })[b.dataset.go]();
